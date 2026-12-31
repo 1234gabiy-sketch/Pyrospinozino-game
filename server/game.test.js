@@ -53,7 +53,7 @@ test('each mission terminal can be completed once and removes 30 seconds', () =>
     manager.startGame(host);
     const room = manager.rooms.get(created.room.code);
     const survivor = [...room.players.values()].find((p) => p.role === 'survivor');
-    survivor.position = { x: -18, y: 0, z: -9 };
+    survivor.position = { x: -18, y: 0, z: 12 };
     manager.completeObjective(survivor.id === host.id ? host : guest, { id: 'generator-a' });
     assert.equal(room.timer, 270);
     manager.completeObjective(survivor.id === host.id ? host : guest, { id: 'generator-a' });

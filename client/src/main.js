@@ -195,7 +195,6 @@ function flashlightToggle(){
 }
 function updateHudTimer(timer,enraged){
   const m=Math.floor(timer/60),s=timer%60;$('#timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  $('#hud-timer')?.classList.toggle('rage',!!enraged);
   $('.hud-timer').classList.toggle('rage',!!enraged);
   $('#rage-label').textContent=enraged?'MODO ENRAIVECIDO':'CONTENÇÃO ESTÁVEL';
 }

@@ -4,16 +4,16 @@ const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 10;
 const ROUND_SECONDS = 300;
 const OBJECTIVES = [
-  { id: 'generator-a', name: 'Gerador A', x: -18, y: 1.2, z: -9 },
+  { id: 'generator-a', name: 'Gerador A', x: -18, y: 1.2, z: 12 },
   { id: 'terminal-b', name: 'Terminal B', x: 16, y: 8.8, z: 8 },
   { id: 'containment-c', name: 'Portão C', x: 20, y: 1.2, z: -13 }
 ];
 const SPAWNS = [
-  { x: -20, y: 0, z: 12 }, { x: -12, y: 0, z: 13 },
-  { x: -4, y: 0, z: 13 }, { x: 5, y: 0, z: 13 },
-  { x: 14, y: 0, z: 12 }, { x: 21, y: 0, z: 4 },
-  { x: -22, y: 0, z: -2 }, { x: 0, y: 8, z: -10 },
-  { x: 18, y: 8, z: -7 }
+  { x: -6, y: 0, z: 12 }, { x: -2, y: 0, z: 14 },
+  { x: 2, y: 0, z: 12 }, { x: 6, y: 0, z: 14 },
+  { x: -6, y: 0, z: -14 }, { x: -2, y: 0, z: -12 },
+  { x: 2, y: 0, z: -14 }, { x: 6, y: 0, z: -12 },
+  { x: 0, y: 0, z: 7 }
 ];
 const LOBBY_SPAWNS = [
   { x: -5, y: 0, z: 28 }, { x: -3, y: 0, z: 28 }, { x: -1, y: 0, z: 28 },

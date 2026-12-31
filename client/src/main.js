@@ -243,7 +243,7 @@ function floorHeight(x,z){
   if(x>10&&x<18&&z>-10&&z<1)return Math.max(0,Math.min(8,(x-10)));
   return 0;
 }
-function waterAt(x,z){return (x<-16&&z<-8)||(x>18&&z>8)}
+function waterAt(x,z){return (x>-9&&x<1&&z<-9&&z>-18)||(x>1&&x<10&&z>8&&z<18)}
 function blocked(x,z,y){
   if(Math.abs(x)>28||z<-19||z>38)return true;
   const wall=(cx,cz,w,d)=>Math.abs(x-cx)<w/2&&Math.abs(z-cz)<d/2;
@@ -262,7 +262,8 @@ function movement(dt,now){
   state.crouching=crouch;
   if(sprint&&magnitude>.1)state.stamina=Math.max(0,state.stamina-26*dt);else state.stamina=Math.min(100,state.stamina+18*dt);
   const slide=now<state.slideUntil;
-  const speed=slide?12:sprint?8.2:crouch?2.5:5.1;
+  const baseSpeed=slide?12:sprint?8.2:crouch?2.5:5.1;
+  const speed=baseSpeed*(state.role==='killer'?1.25:1)*(state.role==='killer'&&waterAt(state.position.x,state.position.z)?1.35:1);
   const fwd=new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw));
   const right=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));
   const wish=new THREE.Vector3().addScaledVector(fwd,forward).addScaledVector(right,side);

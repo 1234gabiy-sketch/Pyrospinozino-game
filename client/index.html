@@ -70,13 +70,15 @@
     </section>
     <section id="game-hud" class="game-hud hidden">
       <div class="hud-top"><div class="hud-chip role-chip"><span class="status-pip"></span><span id="role-name">SOBREVIVENTE</span></div><div class="hud-timer"><span id="timer-label">TEMPO RESTANTE</span><strong id="timer">05:00</strong><small id="rage-label">CONTENÇÃO ESTÁVEL</small></div><div class="hud-chip room-chip">SALA <b id="hud-room-code">------</b></div></div>
+      <div id="survivor-health" class="health-panel hidden"><span>INTEGRIDADE DO FATO</span><strong id="health-value">2 / 2</strong><div class="health-pips"><i id="health-pip-1"></i><i id="health-pip-2"></i></div></div>
       <div class="objective-tracker"><div class="section-label">OBJETIVOS DE CONTENÇÃO</div><div id="objective-items"><span>GERADOR A</span><span>TERMINAL B</span><span>PORTÃO C</span></div></div>
       <div class="crosshair"><i></i><i></i><i></i><i></i></div>
-      <div class="hud-bottom-left"><div class="resource-line"><span>STAMINA</span><div class="meter"><i id="stamina-meter"></i></div><b id="stamina-number">100%</b></div><div id="ammo-panel" class="ammo-panel"><span>REVÓLVER .38</span><strong id="ammo-value">6 / 6</strong><small>R — RECARREGAR</small></div><div id="killer-hud" class="ammo-panel hidden"><span>PYROSPINOZINO</span><strong>GARRAS PRONTAS</strong><small>CLIQUE — ATACAR</small></div></div>
+      <div class="hud-bottom-left"><div class="resource-line"><span>STAMINA</span><div class="meter"><i id="stamina-meter"></i></div><b id="stamina-number">100%</b></div><div id="ammo-panel" class="ammo-panel"><span>REVÓLVER .38</span><strong id="ammo-value">6 / 6</strong><small>R — RECARREGAR</small></div><div id="killer-hud" class="ammo-panel hidden"><span>PYROSPINOZINO</span><strong>GARRAS PRONTAS</strong><small>1s ENTRE GOLPES · 3s NO MESMO ALVO</small></div></div>
       <div class="hud-bottom-right"><div id="interaction-hint" class="interaction-hint hidden">[ E ] INTERAGIR</div><div class="flashlight-status"><span>◉ LANTERNA</span><b id="battery-value">100%</b></div><div id="feed" class="feed"></div></div>
       <button id="open-chat" class="chat-open">CHAT [T]</button>
       <div id="chat-panel" class="chat-panel hidden"><div id="chat-messages" class="chat-messages"></div><form id="chat-form"><input id="chat-input" maxlength="180" placeholder="Mensagem para a equipa..." /><button>↗</button></form></div>
     </section>
+    <div id="damage-flash" aria-hidden="true"></div>
     <div id="mobile-controls" class="mobile-controls hidden">
       <div id="joystick" class="joystick"><div id="joystick-knob"></div></div>
       <div class="mobile-right"><button id="mobile-jump" class="mobile-action">↑<small>SALTAR</small></button><button id="mobile-crouch" class="mobile-action">↓<small>AGACHAR</small></button><button id="mobile-fire" class="mobile-action fire-action">◎<small>ATACAR / DISPARAR</small></button><button id="mobile-interact" class="mobile-action">E<small>USAR</small></button></div>

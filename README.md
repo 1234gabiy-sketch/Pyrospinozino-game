@@ -35,13 +35,19 @@ npm start
 
 Open http://localhost:3000. Run server rules tests with `npm test`; `npm run check` runs syntax checks and tests.
 
-## Deploy to Render
+## Deploy to Render (Web Service)
 
-1. Push the repository to GitHub.
-2. In Render choose **New → Blueprint** and select this repository. Render reads `render.yaml`.
-3. Build command: `npm install && npm run build`. Start command: `npm start`.
-4. Render provides `PORT`; `NODE_ENV=production` is set in the blueprint. No API key or database is required.
-5. Keep this prototype on **one Web Service instance**. Room state is in-memory; multiple instances would not share rooms. A scaled release should add Redis and a Socket.io adapter.
+This repository is configured as one **Node Web Service** (not a Static Site), because it serves the Vite-built client and keeps the Socket.io server running in the same process.
+
+1. In Render choose **New → Web Service** and connect this repository (branch `main`).
+2. Runtime: `Node`; Region: `Frankfurt`; Plan: `Free` for testing.
+3. Build command: `npm install && npm run build`. This runs `vite build --config vite.config.js`.
+4. Start command: `npm start`. The Express server binds to `0.0.0.0` and uses Render's `PORT`.
+5. Health check path: `/healthz`; environment variable: `NODE_ENV=production`.
+6. Automatic deploys from `main` are enabled. No API key or database is required.
+7. Keep this prototype on **one Web Service instance**. Room state is in-memory; multiple instances would not share rooms. A scaled release should add Redis and a Socket.io adapter.
+
+`vite` is a runtime dependency intentionally so the Vite build remains available when the Render build environment sets `NODE_ENV=production` and npm would otherwise omit `devDependencies`.
 
 Health check: `/healthz`.
 

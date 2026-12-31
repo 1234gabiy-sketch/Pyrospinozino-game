@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1014" />
+  <meta name="description" content="PYROSPINOZINO: CONTAINMENT BREACH — um jogo de terror PvP voxel assimétrico." />
+  <title>PYROSPINOZINO — CONTAINMENT BREACH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main id="app-shell">
+    <div id="game-canvas" aria-label="Vista 3D do jogo"></div>
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+    <section id="home-menu" class="screen-panel home-panel">
+      <div class="brand-kicker"><span class="brand-dot"></span> BLACKSITE / LABORATÓRIO 09</div>
+      <div class="brand-title">PYRO<span>SPINO</span><br />ZINO<span class="title-outline">.</span></div>
+      <div class="subtitle">CONTAINMENT BREACH <span>— PvP HORROR EXPERIENCE</span></div>
+      <p class="hero-copy">A contenção falhou. Dez lugares. Um predador.<br />E alguém deixou mostarda no sistema de ventilação.</p>
+      <div class="menu-actions">
+        <button id="open-play" class="btn btn-primary"><span>▶</span> JOGAR</button>
+        <button id="open-avatar" class="btn btn-secondary">MUDAR AVATAR</button>
+        <button id="open-settings" class="btn btn-ghost">CONFIGURAÇÕES</button>
+      </div>
+      <div class="home-footer"><span>BUILD 0.1.0 / MULTIPLAYER TEST</span><span>2–10 JOGADORES · SEM BOTS</span></div>
+    </section>
+    <section id="play-menu" class="screen-panel menu-card hidden">
+      <div class="panel-topline"><span>01 / MULTIPLAYER</span><button class="icon-btn" data-back="home-menu" aria-label="Voltar">×</button></div>
+      <h2>ENTRAR NA<br /><em>CONTENÇÃO</em></h2>
+      <label class="field-label" for="player-name">INDICATIVO DO OPERADOR</label>
+      <input id="player-name" class="text-input" maxlength="18" placeholder="Ex.: Carneiro_09" value="Operador" />
+      <div class="button-grid">
+        <button id="create-room" class="btn btn-primary">CRIAR SALA <span>＋</span></button>
+        <button id="refresh-rooms" class="btn btn-secondary">PROCURAR SALAS ↻</button>
+      </div>
+      <div class="room-list-head"><span>SALAS PÚBLICAS</span><span id="room-count">0 DISPONÍVEIS</span></div>
+      <div id="room-list" class="room-list"><div class="empty-state">A procurar sinais de vida...</div></div>
+      <div class="divider-label"><span>OU ENTRA COM UM CÓDIGO</span></div>
+      <div class="join-row"><input id="room-code" class="text-input code-input" maxlength="6" placeholder="CÓDIGO" autocomplete="off" /><button id="join-code" class="btn btn-secondary">ENTRAR ↗</button></div>
+      <label class="toggle-row"><input id="public-room" type="checkbox" checked /><span class="toggle"></span><span>Publicar a minha sala na lista</span></label>
+    </section>
+    <section id="avatar-menu" class="screen-panel menu-card hidden">
+      <div class="panel-topline"><span>02 / EQUIPAMENTO</span><button class="icon-btn" data-back="home-menu" aria-label="Voltar">×</button></div>
+      <h2>MUDAR<br /><em>AVATAR</em></h2>
+      <p class="panel-copy">Personaliza o fato anti-chamas. O estilo não pára as garras, mas ao menos morres com classe.</p>
+      <div class="custom-grid">
+        <label class="field-label">COR DO FATO<input id="suit-color" type="color" value="#e34b20" /></label>
+        <label class="field-label">DETALHES<input id="trim-color" type="color" value="#f2c94c" /></label>
+        <label class="field-label">CAPACETE<select id="helmet-type" class="text-input"><option value="visor">Visor tático</option><option value="bucket">Capacete rígido</option><option value="respirator">Máscara respiratória</option></select></label>
+        <label class="field-label">ROUPA SOBREPOSTA<select id="outfit-type" class="text-input"><option value="standard">Fato padrão</option><option value="armoured">Colete blindado</option><option value="hazmat">Camada hazmat</option></select></label>
+        <label class="field-label full-width">ACESSÓRIO<select id="accessory-type" class="text-input"><option value="backpack">Mochila técnica</option><option value="oxygen">Tanques de oxigénio</option><option value="lamp">Lanterna de capacete</option><option value="none">Nenhum</option></select></label>
+      </div>
+      <button id="save-avatar" class="btn btn-primary full-width">GUARDAR EQUIPAMENTO ✓</button>
+    </section>
+    <section id="settings-menu" class="screen-panel menu-card hidden">
+      <div class="panel-topline"><span>03 / SISTEMA</span><button class="icon-btn" data-back="home-menu" aria-label="Voltar">×</button></div>
+      <h2>CONFIGURAÇÕES<br /><em>DO OPERADOR</em></h2>
+      <label class="setting-row"><span>Sensibilidade do rato <b id="sensitivity-value">1.0×</b></span><input id="sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1" /></label>
+      <label class="setting-row"><span>Volume geral <b id="volume-value">65%</b></span><input id="volume" type="range" min="0" max="100" step="1" value="65" /></label>
+      <label class="setting-row"><span>Qualidade gráfica</span><select id="graphics-quality" class="text-input"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa (mobile)</option></select></label>
+      <button id="save-settings" class="btn btn-primary full-width">APLICAR</button>
+    </section>
+    <section id="lobby-panel" class="screen-panel lobby-panel hidden">
+      <div class="lobby-top"><div><div class="panel-topline"><span>LOBBY MULTIPLAYER</span><span class="live-pill"><i></i> AO VIVO</span></div><h2>SALA <em id="lobby-code">------</em></h2><p>Esperem pelos restantes operadores. O anfitrião decide quando abrem as portas.</p></div><button id="leave-room" class="btn btn-ghost">SAIR DA SALA</button></div>
+      <div class="lobby-content"><div><div class="section-label">OPERADORES NA SALA <span id="lobby-count">0/10</span></div><div id="lobby-players" class="lobby-players"></div></div><div class="lobby-side"><div class="brief-card"><span class="field-label">PROTOCOLO DE MISSÃO</span><strong>5:00 MIN</strong><span>1 predador · restantes sobreviventes</span><span>Concluir objetivos para reduzir o tempo.</span></div><button id="start-game" class="btn btn-primary full-width">INICIAR PARTIDA ▶</button><div id="start-hint" class="tiny-note">Mínimo de 2 jogadores reais. Sem bots.</div></div></div>
+    </section>
+    <section id="game-hud" class="game-hud hidden">
+      <div class="hud-top"><div class="hud-chip role-chip"><span class="status-pip"></span><span id="role-name">SOBREVIVENTE</span></div><div class="hud-timer"><span id="timer-label">TEMPO RESTANTE</span><strong id="timer">05:00</strong><small id="rage-label">CONTENÇÃO ESTÁVEL</small></div><div class="hud-chip room-chip">SALA <b id="hud-room-code">------</b></div></div>
+      <div class="objective-tracker"><div class="section-label">OBJETIVOS DE CONTENÇÃO</div><div id="objective-items"><span>GERADOR A</span><span>TERMINAL B</span><span>PORTÃO C</span></div></div>
+      <div class="crosshair"><i></i><i></i><i></i><i></i></div>
+      <div class="hud-bottom-left"><div class="resource-line"><span>STAMINA</span><div class="meter"><i id="stamina-meter"></i></div><b id="stamina-number">100%</b></div><div id="ammo-panel" class="ammo-panel"><span>REVÓLVER .38</span><strong id="ammo-value">6 / 6</strong><small>R — RECARREGAR</small></div><div id="killer-hud" class="ammo-panel hidden"><span>PYROSPINOZINO</span><strong>GARRAS PRONTAS</strong><small>CLIQUE — ATACAR</small></div></div>
+      <div class="hud-bottom-right"><div id="interaction-hint" class="interaction-hint hidden">[ E ] INTERAGIR</div><div class="flashlight-status"><span>◉ LANTERNA</span><b id="battery-value">100%</b></div><div id="feed" class="feed"></div></div>
+      <button id="open-chat" class="chat-open">CHAT [T]</button>
+      <div id="chat-panel" class="chat-panel hidden"><div id="chat-messages" class="chat-messages"></div><form id="chat-form"><input id="chat-input" maxlength="180" placeholder="Mensagem para a equipa..." /><button>↗</button></form></div>
+    </section>
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="joystick" class="joystick"><div id="joystick-knob"></div></div>
+      <div class="mobile-right"><button id="mobile-jump" class="mobile-action">↑<small>SALTAR</small></button><button id="mobile-crouch" class="mobile-action">↓<small>AGACHAR</small></button><button id="mobile-fire" class="mobile-action fire-action">◎<small>ATACAR / DISPARAR</small></button><button id="mobile-interact" class="mobile-action">E<small>USAR</small></button></div>
+    </div>
+    <div id="jumpscare" class="jumpscare hidden"><div class="jumpscare-vignette"></div><div class="jumpscare-eyes">◉　◉</div><div class="jumpscare-title">CORRE.</div><div class="jumpscare-sub">PYROSPINOZINO / CONTACTO IMINENTE</div></div>
+    <section id="result-modal" class="screen-panel result-modal hidden"><div class="panel-topline"><span>RELATÓRIO DE CONTENÇÃO</span><span id="result-status">FIM DE PARTIDA</span></div><h2 id="result-title">EQUIPA<br /><em>SOBREVIVEU</em></h2><p id="result-copy">A instalação voltou ao silêncio. Por enquanto.</p><div id="scoreboard" class="scoreboard"></div><button id="back-to-lobby" class="btn btn-primary full-width">VOLTAR AO LOBBY ↻</button><div class="tiny-note" id="result-hint">Apenas o anfitrião pode reiniciar a partida.</div></section>
+    <div id="toast" class="toast hidden" role="status"></div>
+    <div id="loading-note" class="loading-note">A INICIALIZAR A INSTALAÇÃO <span>▰▰▱</span></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -77,6 +77,53 @@ test('rooms are capped at ten players', () => {
   } finally { clearInterval(manager.tick); }
 });
 
+test('survivors need two normal hits, with a one-second global and three-second per-target cooldown', () => {
+  const manager = new GameManager(fakeIo());
+  try {
+    const sockets = [fakeSocket('a'), fakeSocket('b'), fakeSocket('c')];
+    let created;
+    manager.createRoom(sockets[0], { name: 'A' }, (result) => { created = result; });
+    manager.joinRoom(sockets[1], { code: created.room.code, name: 'B' });
+    manager.joinRoom(sockets[2], { code: created.room.code, name: 'C' });
+    manager.startGame(sockets[0]);
+    const room = manager.rooms.get(created.room.code);
+    const killer = [...room.players.values()].find((p) => p.role === 'killer');
+    const survivors = [...room.players.values()].filter((p) => p.role === 'survivor');
+    const killerSocket = sockets.find((s) => s.id === killer.id);
+    const targetA = survivors[0];
+    const targetB = survivors[1];
+    const targetASocket = sockets.find((s) => s.id === targetA.id);
+    const targetBSocket = sockets.find((s) => s.id === targetB.id);
+    killer.position = { x: 0, y: 0, z: 0 };
+    targetA.position = { x: 0, y: 0, z: 2 };
+    targetB.position = { x: 1, y: 0, z: 2 };
+
+    manager.killerAttack(killerSocket, { targetId: targetA.id });
+    assert.equal(targetA.health, 1);
+    assert.equal(targetA.alive, true);
+    assert.ok(targetASocket.events.some((event) => event.event === 'player:hit'));
+
+    manager.killerAttack(killerSocket, { targetId: targetB.id });
+    assert.equal(targetB.health, 2);
+    assert.ok(killerSocket.events.some((event) => event.event === 'killer:attack-result' && event.payload.cooldown === 'global'));
+
+    killer.lastAttackAt = Date.now() - 1100;
+    manager.killerAttack(killerSocket, { targetId: targetB.id });
+    assert.equal(targetB.health, 1);
+
+    killer.lastAttackAt = Date.now() - 1100;
+    manager.killerAttack(killerSocket, { targetId: targetA.id });
+    assert.equal(targetA.health, 1);
+    assert.ok(killerSocket.events.some((event) => event.event === 'killer:attack-result' && event.payload.cooldown === 'target'));
+
+    killer.lastAttackAt = Date.now() - 1100;
+    killer.lastAttackByTarget.set(targetA.id, Date.now() - 3100);
+    manager.killerAttack(killerSocket, { targetId: targetA.id });
+    assert.equal(targetA.health, 0);
+    assert.equal(targetA.alive, false);
+  } finally { clearInterval(manager.tick); }
+});
+
 test('a confirmed .38 hit stuns for ten seconds and enraged kills add ten seconds', () => {
   const manager = new GameManager(fakeIo());
   try {

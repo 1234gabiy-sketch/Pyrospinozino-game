@@ -80,7 +80,7 @@ function buildLab(scene) {
     [-18,9,-4,3,2.2,3,0x5b666c],[23,9,2,3,2.2,3,0x536168]
   ]) cube(scene,x,y,z,sx,sy,sz,c);
   // Mission stations are bright, recognisable voxel landmarks.
-  const generator = new THREE.Group(); generator.position.set(-18,0,-9);
+  const generator = new THREE.Group(); generator.position.set(-18,0,12);
   cube(generator,0,1,0,1.8,2,1.5,0x4f5c62);
   cube(generator,0,2.15,-.05,1.2,.2,1,0xe4aa35,{emissive:0xb36a12,emissiveIntensity:.4});
   cube(generator,.97,1.2,0,.18,.9,.18,0x51c4a0,{emissive:0x2da77e,emissiveIntensity:.55});

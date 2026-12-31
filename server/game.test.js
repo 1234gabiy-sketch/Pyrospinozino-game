@@ -101,7 +101,7 @@ test('survivors need two normal hits, with a one-second global and three-second 
     manager.killerAttack(killerSocket, { targetId: targetA.id });
     assert.equal(targetA.health, 1);
     assert.equal(targetA.alive, true);
-    assert.ok(targetASocket.events.some((event) => event.event === 'player:hit'));
+    assert.ok(manager.io.events.some((event) => event.room === room.code && event.event === 'player:hit'));
 
     manager.killerAttack(killerSocket, { targetId: targetB.id });
     assert.equal(targetB.health, 2);

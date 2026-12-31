@@ -153,7 +153,7 @@ function joinRoom(code){
   });
 }
 function createRoom(){
-  initAudio();socket.emit('room:create',{name:playerName(),avatar:state.localAvatar,isPublic:$('#public-room').checked},r=>{
+  audioInit();socket.emit('room:create',{name:playerName(),avatar:state.localAvatar,isPublic:$('#public-room').checked},r=>{
     if(!r?.ok)return toast(r?.error||'Falha ao criar sala.');
     roomState(r.room);toast('Sala criada: '+r.room.code);
   });

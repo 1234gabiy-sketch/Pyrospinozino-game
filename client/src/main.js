@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { io } from 'socket.io-client';
-import { createScene, createSurvivor, createPyrospinozino, animateCharacter, createMustardBurst, tickParticles } from './world.js';
+import { createScene, createSurvivor, createPyrospinozino, animateCharacter, createMustardBurst, tickParticles, animateEnvironment } from './world.js';
 import './style.css';
 
 const socket = io({ transports: ['websocket', 'polling'] });
@@ -8,7 +8,7 @@ const { scene, camera, renderer } = createScene();
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = {
-  status:'menu', room:null, selfId:null, role:'survivor', alive:true, canMove:false,
+  status:'menu', room:null, selfId:null, role:'survivor', alive:true, canMove:false, health:2, maxHealth:2, damageShakeUntil:0, damageShakeStrength:0, killerSwipeStart:0, moveMagnitude:0,
   position:new THREE.Vector3(0,0,29), velocity:new THREE.Vector3(), yaw:0, pitch:0,
   keys:new Set(), joy:{x:0,y:0,active:false,id:null}, jumpQueued:false, jumpCount:0, onGround:true,
   crouching:false, slideUntil:0, stamina:100, battery:100, flashlightOn:false, ammo:6,
@@ -58,6 +58,8 @@ function tone(freq,duration=.12,type='sine',gain=.06,end=null){
   osc.connect(amp).connect(master);osc.start();osc.stop(ctx.currentTime+duration+.02);
 }
 function sound(kind){
+  if(kind==='hurt'){tone(105,.22,'sawtooth',.07,42);tone(250,.12,'triangle',.04,90)}
+  if(kind==='claw'){tone(115,.16,'sawtooth',.065,48);tone(68,.22,'triangle',.035,34)}
   if(kind==='shot'){tone(170,.1,'square',.08,60);tone(620,.05,'triangle',.025,280)}
   if(kind==='stun'){tone(820,.16,'sawtooth',.06,110);tone(420,.3,'sine',.035,90)}
   if(kind==='objective'){tone(520,.12,'sine',.05,760);tone(780,.2,'sine',.04,1050)}
@@ -88,7 +90,7 @@ function syncPlayers(players=[]){
     entry.target.set(p.position.x,p.position.y,p.position.z);entry.alive=p.alive;
     entry.model.visible=(p.id!==socket.id||state.status==='lobby')&&(p.alive||state.status==='lobby');
     entry.model.rotation.y=p.rotation||0;
-    if(p.id===socket.id){state.role=p.role;state.ammo=p.ammo??state.ammo;if(state.status==='lobby')state.position.set(p.position.x,p.position.y,p.position.z)}
+    if(p.id===socket.id){state.role=p.role;state.ammo=p.ammo??state.ammo;state.health=p.health??state.health;state.maxHealth=p.maxHealth??2;updateHealthHud(state.health,state.maxHealth);if(state.status==='lobby')state.position.set(p.position.x,p.position.y,p.position.z)}
   }
 }
 function roomState(room){
@@ -121,7 +123,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&am
 function showGame(){
   hideMenus();$('#lobby-panel').classList.add('hidden');$('#result-modal').classList.add('hidden');
   $('#game-hud').classList.remove('hidden');$('#mobile-controls').classList.toggle('hidden',!mobile());
-  state.status='playing';state.canMove=true;state.alive=true;state.jumpCount=0;state.velocity.set(0,0,0);
+  state.status='playing';state.canMove=true;state.alive=true;state.health=state.room?.players?.find(p=>p.id===socket.id)?.health??2;state.maxHealth=2;state.jumpCount=0;state.velocity.set(0,0,0);updateHealthHud(state.health,state.maxHealth);
   $('#role-name').textContent=state.role==='killer'?'PREDADOR / PYROSPINOZINO':'SOBREVIVENTE';
   $('#ammo-panel').classList.toggle('hidden',state.role==='killer');$('#killer-hud').classList.toggle('hidden',state.role!=='killer');
   gun.visible=state.role!=='killer';claws.visible=state.role==='killer';
@@ -184,7 +186,7 @@ function interact(){
 function attackOrShoot(){
   if(state.status!=='playing'||!state.alive)return;
   if(state.role==='killer'){interact();return}
-  const target=aimedKiller();socket.emit('weapon:fire',{targetId:target});sound('shot');
+  const target=aimedKiller();socket.emit('weapon:fire',{targetId:target});gun.userData.recoilAt=performance.now();sound('shot');
 }
 function reload(){if(state.role==='survivor'&&state.status==='playing'){socket.emit('weapon:reload');sound('reload')}}
 function flashlightToggle(){
@@ -192,6 +194,23 @@ function flashlightToggle(){
   if(state.battery<=1&&!state.flashlightOn)return toast('Bateria da lanterna esgotada.');
   state.flashlightOn=!state.flashlightOn;flashlight.intensity=state.flashlightOn?4.5:0;
   toast(state.flashlightOn?'Lanterna ligada.':'Lanterna desligada.',1000);
+}
+function updateHealthHud(health=state.health,maxHealth=2){
+  state.health=Math.max(0,Number(health)||0);
+  state.maxHealth=maxHealth||2;
+  const panel=$('#survivor-health');
+  if(!panel)return;
+  panel.classList.toggle('hidden',state.role!=='survivor'||state.status!=='playing'||!state.alive);
+  $('#health-value').textContent=state.health+' / '+state.maxHealth;
+  for(let i=1;i<=2;i++)$('#health-pip-'+i).classList.toggle('spent',i>state.health);
+}
+function flashDamage(){
+  const flash=$('#damage-flash');
+  flash.classList.remove('active');
+  void flash.offsetWidth;
+  flash.classList.add('active');
+  state.damageShakeUntil=performance.now()+420;
+  state.damageShakeStrength=.13;
 }
 function updateHudTimer(timer,enraged){
   const m=Math.floor(timer/60),s=timer%60;$('#timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
@@ -254,7 +273,7 @@ function movement(dt,now){
   const keys=state.keys;
   const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-state.joy.y;
   const side=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+state.joy.x;
-  const magnitude=Math.hypot(forward,side);
+  const magnitude=Math.hypot(forward,side);state.moveMagnitude=magnitude;
   const sprint=(keys.has('ShiftLeft')||keys.has('ShiftRight')||state.joy.y<-.78)&&forward>0&&state.stamina>0&&!state.crouching;
   const crouch=keys.has('ControlLeft')||keys.has('ControlRight')||keys.has('KeyC');
   if(crouch&&!state.crouching&&sprint&&magnitude>.2)state.slideUntil=now+650;
@@ -353,12 +372,30 @@ socket.on('world:snapshot',snap=>{
 });
 socket.on('game:rage',()=>{updateHudTimer(60,true);sound('rage');feed('MODO ENRAIVECIDO — o predador está mais perigoso!')});
 socket.on('objective:completed',data=>{const o=state.activeObjectives.find(x=>x.id===data.id);if(o)o.complete=true;objectiveUI();updateHudTimer(data.timer,data.enraged);sound('objective');feed(data.by+' concluiu '+data.name+' (−'+(data.enraged?10:30)+'s)')});
+socket.on('player:hit',data=>{
+  const victim=state.remote.get(data.playerId);
+  if(victim){victim.model.userData.hitUntil=performance.now()+430;state.particles.push(createMustardBurst(scene,victim.model.position.clone(),18))}
+  if(data.playerId===socket.id){updateHealthHud(data.health,data.maxHealth);flashDamage();sound('hurt');feed('Levaste um golpe! Integridade: '+data.health+'/'+data.maxHealth+'.')}
+  else feed(data.playerName+' levou um golpe ('+data.health+'/'+data.maxHealth+').');
+});
+socket.on('killer:swipe',data=>{
+  const attacker=state.remote.get(data.killerId);
+  if(attacker?.model.userData.kind==='killer'){
+    attacker.model.userData.attackStart=performance.now();
+    attacker.model.userData.attackUntil=performance.now()+(data.duration||650);
+  }
+  if(data.killerId===socket.id){state.killerSwipeStart=performance.now();sound('claw')}
+});
+socket.on('killer:attack-result',data=>{
+  if(!data.ok){if(data.reason)toast(data.reason,2200);return}
+  toast('Golpe confirmado em '+data.targetName+'.',1200);
+});
 socket.on('player:down',data=>{
   const p=state.remote.get(data.playerId);if(p){p.alive=false;createMustardBurst(scene,p.model.position.clone(),50);p.model.visible=false}
   updateHudTimer(data.timer,data.enraged);feed(data.playerName+' foi eliminado — +'+data.bonus+'s de mostarda.');
-  if(data.killerId===socket.id){const me=state.remote.get(socket.id);if(me?.model.userData.kind==='killer')me.model.userData.attackUntil=performance.now()+700}
+  
 });
-socket.on('player:eliminated',data=>{state.alive=false;state.canMove=false;scare();createMustardBurst(scene,state.position.clone(),90);feed('Foste apanhado por '+data.killer+'.')});
+socket.on('player:eliminated',data=>{state.health=0;updateHealthHud(0,2);state.alive=false;state.canMove=false;scare();createMustardBurst(scene,state.position.clone(),90);feed('Foste apanhado por '+data.killer+'.')});
 socket.on('killer:stunned',data=>{sound('stun');feed('PYROSPINOZINO ATORDOADO — 10 SEGUNDOS!');const p=state.remote.get(data.killerId);if(p){p.model.rotation.z=Math.PI*.08;p.model.userData.stunnedUntil=data.until}});
 socket.on('weapon:result',data=>{if(data.ammo!==undefined){state.ammo=data.ammo;$('#ammo-value').textContent=state.ammo+' / 6'}if(data.hit)toast('ACERTO! Predador atordoado 10 segundos.');else if(data.reason)toast(data.reason);if(data.reloaded)toast('Revólver recarregado.')});
 socket.on('weapon:reloading',()=>feed('A recarregar o revólver...'));
@@ -368,6 +405,7 @@ socket.on('game:ended',endGame);
 
 function animate(now){
   requestAnimationFrame(animate);
+  animateEnvironment(scene,now/1000);
   const dt=Math.min(.05,Math.max(.001,(now-(state.lastFrame||now))/1000));state.lastFrame=now;
   if(state.canMove&&state.status==='playing'&&state.alive)movement(dt,now);
   else if(state.canMove&&state.status==='lobby') {
@@ -389,7 +427,27 @@ function animate(now){
     if(p.model.userData.stunnedUntil>Date.now()){p.model.rotation.z=Math.sin(now*.04)*.18;p.model.rotation.x=Math.sin(now*.03)*.12}
     else if(p.role==='killer')p.model.rotation.z=0;
   }
-  if(state.role==='killer'&&state.status==='playing'&&state.alive){const me=state.remote.get(socket.id);if(me?.model.userData.attackUntil&&now<me.model.userData.attackUntil)claws.rotation.x=-.8;else claws.rotation.x=0}
+  if(state.role==='killer'&&state.status==='playing'&&state.alive){
+    const t=(now-state.killerSwipeStart)/650;
+    if(state.killerSwipeStart&&t>=0&&t<1){
+      claws.rotation.x=t<.28?-0.72*(t/.28):t<.62?-0.72+1.9*((t-.28)/.34):1.18*(1-(t-.62)/.38);
+      claws.position.z=-.12*Math.sin(Math.PI*t);
+    }else{claws.rotation.x=0;claws.position.z=0}
+  }
+  if(state.role==='survivor'){
+    const recoil=gun.userData.recoilAt?Math.max(0,1-(now-gun.userData.recoilAt)/170):0;
+    gun.position.z=-.18*recoil;
+    gun.rotation.x=.22*recoil;
+  }
+  if(state.status==='playing'&&state.canMove){
+    const bob=state.moveMagnitude>.08?Math.sin(now*.012)*(state.role==='killer'?.075:.035):Math.sin(now*.002)*.008;
+    camera.position.y=state.position.y+(state.crouching?1.05:1.62)+bob;
+    if(now<state.damageShakeUntil){
+      const shake=(state.damageShakeUntil-now)/420;
+      camera.rotation.z=Math.sin(now*.075)*state.damageShakeStrength*shake;
+      camera.rotation.x=state.pitch+Math.sin(now*.09)*.04*shake;
+    }else{camera.rotation.z=0;camera.rotation.x=state.pitch}
+  }
   tickParticles(state.particles,dt);
   renderer.render(scene,camera);
 }

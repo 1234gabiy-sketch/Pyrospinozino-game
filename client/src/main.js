@@ -126,7 +126,7 @@ function showGame(){
   $('#ammo-panel').classList.toggle('hidden',state.role==='killer');$('#killer-hud').classList.toggle('hidden',state.role!=='killer');
   gun.visible=state.role!=='killer';claws.visible=state.role==='killer';
   const self=state.room?.players?.find(p=>p.id===socket.id);
-  if(self)state.position.set(self.position.x,self.position.y,self.position.z);
+  if(self){state.position.set(self.position.x,self.position.y,self.position.z);state.yaw=self.rotation??state.yaw;}
   camera.position.set(state.position.x,state.position.y+1.62,state.position.z);
   const local=state.remote.get(socket.id);if(local)local.model.visible=false;
   if(!mobile())renderer.domElement.requestPointerLock?.();

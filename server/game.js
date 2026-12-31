@@ -99,7 +99,7 @@ export class GameManager {
       player.role = player.id === killer.id ? 'killer' : 'survivor';
       player.alive = true; player.kills = 0; player.missions = 0; player.deaths = 0; player.ammo = 6; player.stunUntil = 0; player.lastFireAt = 0; player.lastAttackAt = 0;
       const spawn = player.role === 'killer' ? { x: 0, y: 0, z: -15 } : SPAWNS[survivorIndex++ % SPAWNS.length];
-      player.position = { ...spawn }; player.rotation = 0;
+      player.position = { ...spawn }; player.rotation = player.role === 'killer' ? Math.PI : 0;
     });
     room.status = 'playing'; room.timer = ROUND_SECONDS; room.enraged = false; room.completedObjectives.clear(); room.lastClockAt = Date.now();
     this.emitRoom(room, 'game:started', this.serializeRoom(room));

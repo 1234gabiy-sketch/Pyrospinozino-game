@@ -196,7 +196,15 @@ function buildLab(scene) {
     cube(scene, x, .14, 18.72, .62, .035, .07, 0xe5a33b, { emissive: 0xa96017, emissiveIntensity: .7 });
   }
 }
+
+function limb(parent, x, y, z, color, w = .28, h = .7, d = .28) {
+  const group = new THREE.Group();
+  group.position.set(x, y, z);
+  parent.add(group);
+  cube(group, 0, -h * .42, 0, w, h, d, color);
+  return group;
 }
+
 export function createSurvivor(avatar={}) {
   const root = new THREE.Group();
   const suit = avatar.suitColor || '#e34b20';
